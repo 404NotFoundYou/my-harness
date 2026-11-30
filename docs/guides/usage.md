@@ -1,5 +1,7 @@
 # Harness 安装与工作流
 
+`--id`、`--task` 和布尔开关只能指定一次。可重复的参数由子命令决定，例如 `begin --acceptance` 可列出多条条件，`finish --acceptance` 只接收一个验收结论。
+
 ## 1. 项目接入
 
 从 Harness 源仓库执行。实际写入只需第二条 `install` 命令，第一条 `--dry-run` 是可选预检：
@@ -251,7 +253,7 @@ node .ai-harness/bin/harness.mjs transition --id <ID> --to PLANNED --json
 node .ai-harness/bin/harness.mjs transition --id <ID> --to IMPLEMENTING --json
 ```
 
-任务依赖通过重复 `--blocked-by` 声明。`multi` 计划必须在创建工作项时带 `--flag multi-agent`，至少包含两个不同所有者，且无依赖的并行任务写入范围不得重叠。
+任务依赖通过重复 `--blocked-by` 声明。`task-edit` 省略依赖参数会保留原依赖，`--blocked-by` 替换整组依赖，`--clear-blocked-by` 清空全部依赖。后两个选项互斥。已批准的计划需先 `replan`。`multi` 计划必须在创建工作项时带 `--flag multi-agent`，至少包含两个不同所有者，且无依赖的并行任务写入范围不得重叠。
 
 ### 自动实施、任务验证和 Review
 
@@ -286,6 +288,8 @@ node .ai-harness/bin/harness.mjs record --id <ID> --kind acceptance --status pas
 node .ai-harness/bin/harness.mjs transition --id <ID> --to DONE --json
 node .ai-harness/bin/harness.mjs check --ci --json
 ```
+
+`check --brief --json` 执行完整检查，返回 `ok`、全部错误和警告，以及 `details` 下的 `workItemCount`、`changedFileCount` 和 `allowedScopeCount`。计数对应详细输出中的三份清单。配合 `--ci --base` 时还会返回 `base` 和 `trivialDoc`。成功退出码为 0，失败为 1。省略 `--brief` 可查看清单。
 
 无文档影响时使用 `documentation --status not-applicable`，但仍需给出理由。`check --ci` 拒绝所有非 `DONE`/`ANSWERED` 工作项；该命令是非琐碎工作项和合并前门禁，不用于轻量任务的局部结果报告。
 

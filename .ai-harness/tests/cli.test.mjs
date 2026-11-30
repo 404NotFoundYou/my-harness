@@ -54,6 +54,27 @@ test("audit-contract: missing text options cannot create a work item with invent
   } finally { await cleanup(root); }
 });
 
+test("duplicate single options cannot redirect a transition or report failure after writing", async () => {
+  const root = await createInstalledProject();
+  try {
+    const entry = path.join(root, ".ai-harness/bin/harness.mjs"), ids = ["TARGET-A", "TARGET-B"];
+    for (const id of ids) runCli(entry, root, ["start", "--id", id, "--type", "ITERATION", "--title", id,
+      "--input", "fixture", "--acceptance", "first condition", "--acceptance", "second condition", "--authorization-source", "fixture", "--json"]);
+    const snapshot = () => Promise.all(ids.flatMap(id => ["state.json", "events.jsonl"].map(file =>
+      readFile(path.join(root, ".ai-harness/work-items", id, file), "utf8"))));
+    const before = await snapshot();
+    for (const args of [["transition", "--id", ids[0], `--id=${ids[1]}`, "--to", "BASELINING"],
+      ["transition", "--id", ids[0], "--to", "BASELINING", "--json=false"],
+      ["finish", "--id", ids[0], "--acceptance", "first verdict", "--acceptance", "second verdict"]]) {
+      const error = jsonOutput(runCli(entry, root, [...args, "--json"], 1), "stderr");
+      assert.equal(error.code, "INVALID_OPTION");
+      assert.deepEqual(await snapshot(), before);
+    }
+    for (const id of ids) assert.deepEqual(jsonOutput(runCli(entry, root, ["show", "--id", id, "--json"])).state.input.acceptance,
+      ["first condition", "second condition"]);
+  } finally { await cleanup(root); }
+});
+
 test("finish command help is side-effect free and does not require a project", async () => {
   const root = await mkdtemp(path.join(tmpdir(), "ai-harness-finish-help-"));
   try {
@@ -162,6 +183,59 @@ test("run --all infers one executable task but rejects zero or multiple candidat
   } finally {
     await cleanup(root);
   }
+});
+
+test("task-edit can remove the last dependency only on an editable plan", async () => {
+  const root = await createInstalledProject(), id = "EDIT-EDGES";
+  try {
+    const entry = path.join(root, ".ai-harness/bin/harness.mjs");
+    const cli = (command, args, status = 0) => jsonOutput(runCli(entry, root, [command, "--id", id, ...args, "--json"], status), status ? "stderr" : "stdout");
+    cli("begin", ["--type", "ITERATION", "--title", "edit dependencies", "--input", "fixture", "--acceptance", "edges match",
+      "--authorization-source", "fixture", "--risk", "low", "--approach", "edit one edge", "--database-evidence", "no database",
+      "--writes", "one.mjs", "--verify", "node --version", "--docs", "N/A: fixture"]);
+    cli("replan", ["--reason", "add a task and revise its dependency"]);
+    cli("task-add", ["--task", "T2", "--title", "dependent", "--module", "fixture", "--owner", "test", "--batch", "R1", "--risk", "low",
+      "--writes", "two.mjs", "--verify", "node --version", "--docs", "N/A: fixture", "--blocked-by", "T1"]);
+    const edit = ["--task", "T2"];
+    assert.deepEqual(cli("task-edit", [...edit, "--title", "renamed"]).blockedBy, ["T1"]);
+    const before = cli("show", []).plan;
+    assert.deepEqual(before.tasks[0].blocks, ["T2"]);
+    assert.equal(cli("task-edit", [...edit, "--clear-blocked-by", "--blocked-by", "T1"], 1).code, "INVALID_OPTION");
+    assert.deepEqual(cli("show", []).plan, before);
+    cli("task-edit", [...edit, "--clear-blocked-by"]);
+    const [parent, child] = cli("show", []).plan.tasks;
+    assert.deepEqual(parent.blocks, []);
+    assert.deepEqual(child.blockedBy, []);
+    assert.equal(child.status, "READY");
+    cli("plan-approve", ["--approval-ref", "fixture"]);
+    assert.equal(cli("task-edit", [...edit, "--clear-blocked-by"], 1).code, "PLAN_LOCKED");
+  } finally { await cleanup(root); }
+});
+
+test("check --brief preserves complete CI diagnostics, range counts and exit status", async () => {
+  const root = await createInstalledProject();
+  try {
+    const entry = path.join(root, ".ai-harness/bin/harness.mjs"), base = git(root, ["rev-parse", "HEAD"]).stdout.trim();
+    const compare = (args, status) => {
+      const full = jsonOutput(runCli(entry, root, ["check", ...args, "--json"], status));
+      const brief = jsonOutput(runCli(entry, root, ["check", ...args, "--brief", "--json"], status));
+      assert.deepEqual(brief, { ok: full.ok, errors: full.errors, warnings: full.warnings, details: {
+        workItemCount: full.details.workItems.length, changedFileCount: full.details.changedFiles.length,
+        allowedScopeCount: full.details.allowedScopes.length, ...(full.details.base ? { base: full.details.base, trivialDoc: full.details.trivialDoc } : {}),
+      } });
+      return brief;
+    };
+    assert.equal(compare(["--ci", "--base", base], 0).ok, true);
+    runCli(entry, root, ["start", "--id", "OPEN", "--type", "ANALYSIS", "--title", "investigate", "--input", "fixture",
+      "--acceptance", "answer", "--authorization-source", "fixture", "--json"]);
+    assert.equal(compare([], 0).details.workItemCount, 1);
+    await writeFile(path.join(root, "unowned.mjs"), "export {};\n");
+    const failed = compare(["--ci", "--base", base], 1);
+    assert.equal(failed.details.base, base);
+    assert.ok(failed.errors.some(message => message.includes("unowned.mjs")));
+    assert.ok(failed.errors.some(message => message.includes("OPEN:INTAKE")));
+    assert.ok(failed.details.changedFileCount > 0);
+  } finally { await cleanup(root); }
 });
 
 test("installed CLI records and binds ANALYSIS command evidence", async () => {

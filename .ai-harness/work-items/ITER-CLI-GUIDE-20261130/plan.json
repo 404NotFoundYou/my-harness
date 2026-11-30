@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "workItemId": "ITER-CLI-GUIDE-20261130",
+  "mode": "single",
+  "rationale": "一个实施负责人统一调整相连 CLI 命令和测试，在完整工作流安排不同上下文只读审查。",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "实现并验证五项使用契约",
+      "module": "CLI 与指引",
+      "status": "COMPLETED",
+      "attempt": 1,
+      "blockedBy": [],
+      "blocks": [],
+      "writeScopes": [
+        ".ai-harness/src/cli.mjs",
+        ".ai-harness/src/guide.mjs",
+        ".ai-harness/src/verification.mjs",
+        ".ai-harness/tests/cli.test.mjs",
+        ".ai-harness/tests/reliability.test.mjs",
+        ".ai-harness/tests/checker.test.mjs",
+        ".ai-harness/manifest.json",
+        "README.md",
+        "docs/guides/usage.md",
+        "docs/guides/getting-started.md",
+        "docs/guides/model-guidance.md",
+        "docs/versions/history.md"
+      ],
+      "verification": [
+        "{\"command\":\"node\",\"args\":[\".ai-harness/tests/run.mjs\"],\"timeoutMs\":600000,\"acceptance\":[\"A1\"]}"
+      ],
+      "checks": [
+        {
+          "id": "V1",
+          "command": "node",
+          "args": [
+            ".ai-harness/tests/run.mjs"
+          ],
+          "acceptance": [
+            "A1"
+          ],
+          "timeoutMs": 600000
+        }
+      ],
+      "docsImpact": [
+        "docs/guides/usage.md",
+        "docs/guides/model-guidance.md",
+        "docs/guides/getting-started.md",
+        "docs/versions/history.md",
+        "README.md"
+      ],
+      "reviewBatch": "R1",
+      "risk": "high",
+      "owner": "runtime-implementer",
+      "verificationStatus": "pass",
+      "reviewStatus": "pass",
+      "evidence": [
+        "e38e1967-f2de-4845-8a1a-825c5428136f",
+        "b0fae50a-7ee4-4cd7-bc91-5750f8492508"
+      ],
+      "deferralApproval": null,
+      "verificationSource": {
+        "digest": "0cef4ab812db8f158b98f1b5a98e50aeeecb8bacc8a4a68e1ec40f2cc7666246",
+        "document": ".ai-harness/work-items/ITER-CLI-GUIDE-20261130/snapshots/0cef4ab812db8f158b98f1b5a98e50aeeecb8bacc8a4a68e1ec40f2cc7666246.json"
+      },
+      "reviewSource": {
+        "digest": "0cef4ab812db8f158b98f1b5a98e50aeeecb8bacc8a4a68e1ec40f2cc7666246",
+        "document": ".ai-harness/work-items/ITER-CLI-GUIDE-20261130/snapshots/0cef4ab812db8f158b98f1b5a98e50aeeecb8bacc8a4a68e1ec40f2cc7666246.json"
+      }
+    }
+  ],
+  "reviewBatches": [
+    {
+      "id": "R1",
+      "title": "CLI 兼容性与并发证据独立复核",
+      "risk": "high",
+      "taskIds": [
+        "T1"
+      ],
+      "independentRequired": true
+    }
+  ],
+  "createdAt": "2026-11-30T08:37:14.903Z",
+  "updatedAt": "2026-11-30T08:56:17.690Z"
+}

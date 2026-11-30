@@ -270,6 +270,8 @@ test("pipeline stages cannot combine evidence from different source versions", a
   const root = await createInstalledProject();
   try {
     await beginWorkItem(root, { ...options("PIPELINE"), type: "BUGFIX", bug: { actual: "old output", expected: "correct output", reproduction: "check the sample" } });
+    const diagnostic = await run(root, "PIPELINE", "absent.mjs");
+    assert.equal(diagnostic.status, "fail");
     await writeFile(path.join(root, "sample.mjs"), "const value = 1;\n");
     const first = await run(root, "PIPELINE");
     await verifying(root, "PIPELINE", first, { aggregate: false });
@@ -279,7 +281,16 @@ test("pipeline stages cannot combine evidence from different source versions", a
     const current = await run(root, "PIPELINE", "sample.mjs", null);
     assert.equal((await loadWorkItem(root, "PIPELINE")).verification.stages.length, 0);
     await assert.rejects(() => recordResult(root, "PIPELINE", { kind: "verification", stage: "reproduction", status: "pass", summary: "new code", commandRef: current.id }), { code: "VERIFICATION_STAGE_ORDER" });
-    for (const stage of ["static", "sandbox", "reproduction", "regression"]) await recordResult(root, "PIPELINE", { kind: "verification", stage, status: "pass", summary: `${stage} fixture at version B`, commandRef: ["reproduction", "regression"].includes(stage) ? current.id : null });
+    for (const stage of ["static", "sandbox", "reproduction", "regression"]) {
+      if (stage === "reproduction") {
+        const guide = await getWorkGuide(root, "PIPELINE");
+        assert.ok(guide.evidence.commands.some(entry => entry.id === diagnostic.id), "keep the historical failure available for diagnosis");
+        assert.deepEqual(guide.verification.failedCommands, []);
+        assert.equal(guide.next.code, "record-verification", "a prior snapshot's diagnostic must not force a rerun");
+        assert.ok(guide.next.command.args.includes(current.id));
+      }
+      await recordResult(root, "PIPELINE", { kind: "verification", stage, status: "pass", summary: `${stage} fixture at version B`, commandRef: ["reproduction", "regression"].includes(stage) ? current.id : null });
+    }
     await transitionWorkItem(root, "PIPELINE", "CODE_REVIEW");
   } finally { await cleanup(root); }
 });
@@ -408,6 +419,7 @@ test("quality-contract: late commands are recorded without overturning the compl
     assert.equal((await readEvidence(root, id)).at(-1).id, late.id);
     const item = await loadWorkItem(root, id), plan = await loadPlan(root, id);
     assert.deepEqual(item.delivery, completed.delivery);
+    assert.deepEqual((await getWorkGuide(root, id, { brief: true })).evidence.commandIds, [valid.id]);
     assert.deepEqual(item.acceptance, completed.acceptance);
     assert.equal((await assertCommandEvidence(root, item, plan, valid.id)).id, valid.id);
     assert.deepEqual((await verificationReport(root, item, plan)).missing, []);
@@ -472,6 +484,13 @@ test("quality-contract: starting order decides overlapping checks even when the 
       const item = await loadWorkItem(root, id), plan = await loadPlan(root, id);
       const report = await verificationReport(root, item, plan);
       assert.equal(report.ok, !laterFails);
+      for (const brief of [false, true]) {
+        const guide = await getWorkGuide(root, id, { brief });
+        assert.deepEqual(brief ? guide.evidence.commandIds : guide.evidence.commands.map(event => event.id), [later.id]);
+        assert.deepEqual(guide.verification.failedCommands, laterFails ? [later.id] : []);
+        assert.deepEqual(guide.verification.commands.map(event => event.id), laterFails ? [] : [later.id]);
+        assert.equal(guide.next.code, laterFails ? "implement-and-verify" : "finish-iteration");
+      }
       if (laterFails) {
         await assert.rejects(() => assertCommandEvidence(root, item, plan, older.id), { code: "COMMAND_EVIDENCE_INVALID" });
         await assert.rejects(() => finishWorkItem(root, id, verdict(older.id)), { code: "VERIFICATION_NOT_CURRENT" });

@@ -25,7 +25,7 @@ node .ai-harness/bin/harness.mjs guide --id ITER-001 --brief --json
 | `workItem` | 恢复目标、验收、非目标和已有授权 |
 | `task` / `tasks` | 当前任务、可写范围、验证计划、依赖及所有者 |
 | `resources` | 权威输入、适用策略、方案及证据文件位置 |
-| `evidence` | 各命令的最新结果，优先显示失败；返工前的结果不充当当前验证 |
+| `evidence` | 当前修订和任务尝试中每种命令的最新结果，失败优先。并发时按启动顺序选取，无启动记录的旧证据沿用日志顺序。历史诊断仍可查看，当前有效的失败见 `verification.failedCommands` |
 | `next.command` | 下一步命令的可执行文件与参数数组，不拼接 shell 字符串 |
 | `next.needs` | 必须先查证或完成的判断，包含需要填写的占位符说明 |
 | `next.requiresJudgment` | 本步是否需要实际判断；不能照抄占位符直接提交 |

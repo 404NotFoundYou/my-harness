@@ -74,7 +74,9 @@ export function parseArgs(argv) {
 }
 
 function one(parsed, key, { required = false, defaultValue = null } = {}) {
-  const selected = many(parsed, key).at(-1);
+  const values = many(parsed, key);
+  invariant(values.length <= 1, "INVALID_OPTION", `--${key} 只能指定一次。`);
+  const [selected] = values;
   if (required) invariant(selected !== undefined, "OPTION_REQUIRED", `缺少 --${key}。`);
   return selected ?? defaultValue;
 }
@@ -90,8 +92,8 @@ function many(parsed, key) {
 function flag(parsed, key) {
   const value = parsed.options[key];
   if (value === undefined) return false;
-  const selected = Array.isArray(value) ? value.at(-1) : value;
-  return selected === true || selected === "true" || selected === "1";
+  invariant(!Array.isArray(value), "INVALID_OPTION", `--${key} 只能指定一次。`);
+  return value === true || value === "true" || value === "1";
 }
 
 function validateOptions(parsed, command, valueOptions, flags) {
@@ -109,7 +111,7 @@ function formatHuman(value) {
 }
 
 function emit(io, parsed, value) {
-  io.stdout(flag(parsed, "json") ? JSON.stringify(value, null, 2) : formatHuman(value));
+  io.stdout(parsed.json ? JSON.stringify(value, null, 2) : formatHuman(value));
 }
 
 function helpText() {
@@ -122,7 +124,7 @@ function helpText() {
   uninstall     从 --target 安全卸载（预检用 --dry-run，正式执行需 --confirm）
   init          初始化项目元数据：--mode new|existing --docs default|existing
   doctor        检查 runtime、适配器、Git 和项目初始化
-  check         校验全部工作项与 Git 范围（CI 使用 --ci --base <COMMIT>）
+  check         校验全部工作项与 Git 范围（CI 使用 --ci --base <COMMIT>，--brief 仅简化输出）
   policies      读取实际策略：--id ID；或 --type TYPE [--flag frontend ...] [--database-impact none|required|unknown]
 
 工作项：
@@ -141,7 +143,7 @@ function helpText() {
   plan-init     初始化执行计划
   batch-add     增加 Review Batch
   task-add      增加任务
-  task-edit     修改未批准的任务定义（已批准任务需先 replan）
+  task-edit     修改未批准的任务定义（已批准任务需先 replan，清空依赖用 --clear-blocked-by）
   plan-approve  批准计划
   task-update   推进任务状态
   record        记录验证、审查、验收、文档或分析结果（流水线用 --stage；reproduction/regression 用 --command 引用 run 证据）
@@ -170,7 +172,7 @@ function helpText() {
   复杂/高风险或需要逐步批准的工作仍使用 start 及细粒度命令。
 
 record 可用 --artifact PATH（最多8项）及 --artifact-source TEXT 保存带哈希的产物副本。
-常用重复参数：--input、--acceptance、--non-goal、--evidence、--blocked-by、--writes、--verify、--docs、--command、--artifact。`;
+单值参数只能指定一次。按子命令可重复传入 --input、--acceptance、--non-goal、--evidence、--blocked-by、--writes、--verify、--docs、--command、--artifact、--cleanup。`;
 }
 
 function finishHelpText() {
@@ -201,6 +203,7 @@ async function projectRoot() {
 
 export async function runCli(argv, io = { stdout: console.log, stderr: console.error }) {
   const parsed = parseArgs(argv);
+  parsed.json = flag(parsed, "json"); // Validate the output option before a command can write.
   const command = parsed.positional[0] || "help";
   if (command === "help") {
     emit(io, parsed, parsed.positional[1] === "finish" ? finishHelpText() : helpText());
@@ -257,12 +260,18 @@ export async function runCli(argv, io = { stdout: console.log, stderr: console.e
     return result.ok ? 0 : 1;
   }
   if (command === "check") {
-    validateOptions(parsed, command, ["base"], ["ci", "json"]);
+    validateOptions(parsed, command, ["base"], ["ci", "brief", "json"]);
     const ci = flag(parsed, "ci");
     const base = one(parsed, "base");
     invariant(base === null || (ci && /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(base)), "INVALID_OPTION", "--base 需与 --ci 一起使用并提供完整提交标识。");
     const result = await checkProject(root, { ci, base });
-    emit(io, parsed, result);
+    const details = result.details;
+    emit(io, parsed, flag(parsed, "brief") ? { ...result, details: {
+      workItemCount: details.workItems.length,
+      changedFileCount: details.changedFiles.length,
+      allowedScopeCount: details.allowedScopes.length,
+      ...(base === null ? {} : { base, trivialDoc: details.trivialDoc }),
+    } } : result);
     return result.ok ? 0 : 1;
   }
   if (command === "list") {
@@ -439,6 +448,12 @@ export async function runCli(argv, io = { stdout: console.log, stderr: console.e
     }
     for (const [option, property] of [["writes", "writeScopes"], ["verify", "verification"], ["docs", "docsImpact"], ["blocked-by", "blockedBy"]]) {
       if (parsed.options[option] !== undefined) changes[property] = many(parsed, option);
+    }
+    if (parsed.options["clear-blocked-by"] !== undefined) {
+      const clear = parsed.options["clear-blocked-by"];
+      invariant([true, "true", "false", "1", "0"].includes(clear) && changes.blockedBy === undefined,
+        "INVALID_OPTION", "--clear-blocked-by 须为单个布尔开关，且不能与 --blocked-by 同时使用。");
+      if (flag(parsed, "clear-blocked-by")) changes.blockedBy = [];
     }
     emit(io, parsed, await editTask(root, one(parsed, "id", { required: true }), one(parsed, "task", { required: true }), changes));
     return 0;

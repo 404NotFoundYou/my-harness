@@ -1,0 +1,261 @@
+{
+  "schemaVersion": 1,
+  "policyRoutingVersion": 2,
+  "integrityVersion": 1,
+  "revision": 1,
+  "id": "ITER-CLI-GUIDE-20261130",
+  "type": "ITERATION",
+  "title": "修复 CLI 歧义与引导证据，完善任务重排和简报",
+  "status": "DONE",
+  "flags": [
+    "multi-agent"
+  ],
+  "policyFiles": [
+    ".ai-harness/policies/core.md",
+    ".ai-harness/policies/security.md",
+    ".ai-harness/policies/documentation.md",
+    ".ai-harness/policies/iteration.md",
+    ".ai-harness/policies/multi-agent.md"
+  ],
+  "authorization": {
+    "mode": "autonomous",
+    "source": "用户直接要求落实上一轮五项优化"
+  },
+  "input": {
+    "references": [
+      "本次优化请求及分析工作项 ANALYSIS-OPT-20261130"
+    ],
+    "acceptance": [
+      "重复单值不能误选工作项，合法多值保留；guide 对重叠执行选择与验证一致的证据；task-edit 可明确清空依赖；升级样例支持逐条清理证据；check 简报保留所有失败并维持退出码。"
+    ],
+    "nonGoals": [],
+    "version": "1.14.0"
+  },
+  "architecture": {
+    "source": null,
+    "approvalRef": null
+  },
+  "bug": null,
+  "baseline": {
+    "status": "complete",
+    "document": null,
+    "evidence": [
+      "main 3cf26f4；产品无既有修改，9 个历史未跟踪分析目录保留；doctor 通过。核对共享参数解析、证据顺序、关系重建、检查输出和升级实装用例。"
+    ],
+    "completedAt": "2026-11-30T08:37:14.475Z",
+    "repository": {
+      "isGit": true,
+      "branch": "main",
+      "commit": "3cf26f4c9b51c00e04b9b25e40fd2066e8e338a1",
+      "dirty": false,
+      "changedFiles": [],
+      "fingerprints": {},
+      "source": {
+        "digest": "a4a4106000dc6feb9d03f3806241fe25f8097f6253f1036939b5ab9884619ba7",
+        "document": ".ai-harness/work-items/ITER-CLI-GUIDE-20261130/snapshots/a4a4106000dc6feb9d03f3806241fe25f8097f6253f1036939b5ab9884619ba7.json"
+      }
+    }
+  },
+  "solution": {
+    "status": "complete",
+    "document": ".ai-harness/work-items/ITER-CLI-GUIDE-20261130/solution.md",
+    "evidence": [
+      "复用验证顺序、editTask 与 checkProject，通过 CLI 兼容性回归保护原有调用。"
+    ],
+    "completedAt": "2026-11-30T08:37:14.743Z"
+  },
+  "database": {
+    "impact": "none",
+    "status": "not-applicable",
+    "document": null,
+    "evidence": [
+      "仅更新 CLI 参数、只读展示、测试与文档，沿用工作项和计划原持久格式。"
+    ],
+    "completedAt": "2026-11-30T08:37:14.823Z"
+  },
+  "plan": {
+    "path": ".ai-harness/work-items/ITER-CLI-GUIDE-20261130/plan.json",
+    "approved": true,
+    "approvalRef": "用户授权实施五项优化，变更限本地仓库"
+  },
+  "verification": {
+    "status": "pass",
+    "evidence": [
+      "e9365005-b494-4503-b3b1-e52a0913f53a"
+    ],
+    "stages": [],
+    "source": {
+      "digest": "0cef4ab812db8f158b98f1b5a98e50aeeecb8bacc8a4a68e1ec40f2cc7666246",
+      "document": ".ai-harness/work-items/ITER-CLI-GUIDE-20261130/snapshots/0cef4ab812db8f158b98f1b5a98e50aeeecb8bacc8a4a68e1ec40f2cc7666246.json"
+    }
+  },
+  "review": {
+    "status": "pass",
+    "evidence": [
+      "4daba055-698d-443c-be82-d946fb80070d"
+    ],
+    "independent": true,
+    "source": {
+      "digest": "0cef4ab812db8f158b98f1b5a98e50aeeecb8bacc8a4a68e1ec40f2cc7666246",
+      "document": ".ai-harness/work-items/ITER-CLI-GUIDE-20261130/snapshots/0cef4ab812db8f158b98f1b5a98e50aeeecb8bacc8a4a68e1ec40f2cc7666246.json"
+    }
+  },
+  "acceptance": {
+    "status": "pass",
+    "evidence": [
+      "fbc4d078-f097-42c9-9761-ae913ca8a50f"
+    ],
+    "cleanup": [
+      "cleaned=两次套件以测试专属的临时项目运行，测试退出时释放本轮创建的安装和升级夹具",
+      "released=两条受控命令均以 0 退出，核对系统临时目录，自 V1 启动新建的 ai-harness-* 目录剩余 0 个，仓库根目录无 build、dist、coverage 或 node_modules 新产物",
+      "retained=本轮工作项的快照、测试日志和记录属于交付审计依据，原有 9 个未跟踪分析工作项目录保留原状"
+    ],
+    "source": {
+      "digest": "0cef4ab812db8f158b98f1b5a98e50aeeecb8bacc8a4a68e1ec40f2cc7666246",
+      "document": ".ai-harness/work-items/ITER-CLI-GUIDE-20261130/snapshots/0cef4ab812db8f158b98f1b5a98e50aeeecb8bacc8a4a68e1ec40f2cc7666246.json"
+    }
+  },
+  "analysis": {
+    "status": "pending",
+    "evidence": [],
+    "conclusions": [],
+    "unknowns": []
+  },
+  "documentation": {
+    "status": "pass",
+    "evidence": [
+      "697f9c31-c491-443b-8977-85b37e519a11"
+    ]
+  },
+  "blocked": null,
+  "delivery": {
+    "cleanupVersion": 1,
+    "source": {
+      "digest": "0cef4ab812db8f158b98f1b5a98e50aeeecb8bacc8a4a68e1ec40f2cc7666246",
+      "document": ".ai-harness/work-items/ITER-CLI-GUIDE-20261130/snapshots/0cef4ab812db8f158b98f1b5a98e50aeeecb8bacc8a4a68e1ec40f2cc7666246.json"
+    },
+    "baseline": {
+      "digest": "a4a4106000dc6feb9d03f3806241fe25f8097f6253f1036939b5ab9884619ba7",
+      "document": ".ai-harness/work-items/ITER-CLI-GUIDE-20261130/snapshots/a4a4106000dc6feb9d03f3806241fe25f8097f6253f1036939b5ab9884619ba7.json"
+    },
+    "baselineAt": "2026-11-30T08:37:14.475Z",
+    "ownedChanges": [
+      {
+        "path": ".ai-harness/manifest.json",
+        "before": "100644:2e4e650d589ce68eeaeeb07e84486329ce5b316c",
+        "after": "100644:0c42c1ad5e3cc15040eef6479b81f31bab0bacac"
+      },
+      {
+        "path": ".ai-harness/src/cli.mjs",
+        "before": "100644:d8d1f3f3ba2cc201e64b79b01735748597b1c983",
+        "after": "100644:8a19fd0af4874d2c881decf3fa22e79063108706"
+      },
+      {
+        "path": ".ai-harness/src/guide.mjs",
+        "before": "100644:5268be85c44786856f96c5065469d6c5dccc1986",
+        "after": "100644:058d34109a4ae2ea9f6c0e3bb05839759580438a"
+      },
+      {
+        "path": ".ai-harness/src/verification.mjs",
+        "before": "100644:1ff0aaf452ee1ab2d7ac45a53dd989ed3ea941c7",
+        "after": "100644:d2776c3a25d571c7cdc0c57e38233d11c0f16f86"
+      },
+      {
+        "path": ".ai-harness/tests/cli.test.mjs",
+        "before": "100644:36c950b7b68c10e2a04533c177b4014afe9b0f4b",
+        "after": "100644:ba716998d5b54dafc2a77b337ffa93cb974fb16a"
+      },
+      {
+        "path": ".ai-harness/tests/reliability.test.mjs",
+        "before": "100644:76bafff3306d6d82dae82298cc841f6009c9c2ee",
+        "after": "100644:2b7a7f3daa70df78559b970bda3e92ad4426e4e8"
+      },
+      {
+        "path": "README.md",
+        "before": "100644:adb6fcb0e8820f3b3d58cc3b2bfa3a5b13a767dc",
+        "after": "100644:d7b8c4386b36ec49cca1fdbfacbf07e20aef66d0"
+      },
+      {
+        "path": "docs/guides/getting-started.md",
+        "before": "100644:5394d5ebac992d5652058c9e6848eef818dbb6a4",
+        "after": "100644:15a3186430f981f468942dbfb6e6c4c5a1e8847f"
+      },
+      {
+        "path": "docs/guides/model-guidance.md",
+        "before": "100644:a514cb66959e2caa5df8ca31fdb67cfdb3353918",
+        "after": "100644:817cd40f368e31cdf3def162170cf044bc4c1c99"
+      },
+      {
+        "path": "docs/guides/usage.md",
+        "before": "100644:4c37f53670857abb644fcee4f4a799822ffcdd7f",
+        "after": "100644:1784b0704b1023fb3a60149991e87c4bce94f46d"
+      },
+      {
+        "path": "docs/versions/history.md",
+        "before": "100644:053cc1d1177042c609a8883a2916b0118a012568",
+        "after": "100644:db052125a8fc2c25ba51b3190b96ed0cfece75a7"
+      }
+    ],
+    "planDigest": "3d716aec8ecbd89946bfff6a3165c9bc5bb4e161d45cbc77c73b58f4b56b6204",
+    "at": "2026-11-30T08:57:56.145Z",
+    "head": "3cf26f4c9b51c00e04b9b25e40fd2066e8e338a1"
+  },
+  "history": [
+    {
+      "from": null,
+      "to": "INTAKE",
+      "at": "2026-11-30T08:37:14.187Z",
+      "reason": "work-item-created"
+    },
+    {
+      "from": "INTAKE",
+      "to": "BASELINING",
+      "at": "2026-11-30T08:37:14.284Z",
+      "reason": "gate-passed"
+    },
+    {
+      "from": "BASELINING",
+      "to": "SOLUTION_DESIGN",
+      "at": "2026-11-30T08:37:14.641Z",
+      "reason": "gate-passed"
+    },
+    {
+      "from": "SOLUTION_DESIGN",
+      "to": "PLANNED",
+      "at": "2026-11-30T08:37:15.236Z",
+      "reason": "gate-passed"
+    },
+    {
+      "from": "PLANNED",
+      "to": "IMPLEMENTING",
+      "at": "2026-11-30T08:37:15.319Z",
+      "reason": "gate-passed"
+    },
+    {
+      "from": "IMPLEMENTING",
+      "to": "VERIFYING",
+      "at": "2026-11-30T08:56:17.774Z",
+      "reason": "gate-passed"
+    },
+    {
+      "from": "VERIFYING",
+      "to": "CODE_REVIEW",
+      "at": "2026-11-30T08:56:18.453Z",
+      "reason": "gate-passed"
+    },
+    {
+      "from": "CODE_REVIEW",
+      "to": "READY_FOR_ACCEPTANCE",
+      "at": "2026-11-30T08:57:54.283Z",
+      "reason": "gate-passed"
+    },
+    {
+      "from": "READY_FOR_ACCEPTANCE",
+      "to": "DONE",
+      "at": "2026-11-30T08:57:56.243Z",
+      "reason": "gate-passed"
+    }
+  ],
+  "createdAt": "2026-11-30T08:37:14.187Z",
+  "updatedAt": "2026-11-30T08:57:56.243Z"
+}

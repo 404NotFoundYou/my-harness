@@ -9,7 +9,7 @@ import {
   assertValidPlan, collectProgressErrors, taskDependenciesComplete,
 } from "./validator.mjs";
 import { loadPlan, loadWorkItem, workItemPaths } from "./workflow.mjs";
-import { acceptanceCoverage, checksFor, commandEvidenceKey, hasFailedReview, verificationReport } from "./verification.mjs";
+import { acceptanceCoverage, checksFor, latestCommands, hasFailedReview, verificationReport } from "./verification.mjs";
 import { taskContext } from "./context.mjs";
 import { validCleanup, cleanupGuidance, completionRequirements, completionSourcesCurrent } from "./completion.mjs";
 
@@ -36,19 +36,6 @@ function commandPassed(event) {
   return event.status === "pass" && event.command?.exitCode === 0 && event.command.policy?.decision === "allow" && !event.command.timedOut && !event.command.spawnError && !event.command.signal;
 }
 
-function latestCommands(evidence, history, taskId) {
-  const latest = new Map();
-  for (const event of evidence.filter((entry) => entry.kind === "command" && (taskId === null || entry.taskId === taskId))) {
-    invariant(event.command && Array.isArray(event.command.args), "INVALID_GUIDE_EVIDENCE", "命令记录缺少 executable/args。" );
-    const started = history.findLast((entry) => entry.action === "task-transition" && entry.taskId === event.taskId && entry.to === "IN_PROGRESS");
-    if (started && event.timestamp < started.timestamp) continue;
-    const key = JSON.stringify([event.taskId, commandEvidenceKey(event.command)]);
-    latest.delete(key);
-    latest.set(key, event);
-  }
-  return [...latest.values()];
-}
-
 function preview(capture) {
   const value = redact(capture?.text || "");
   return {
@@ -73,7 +60,7 @@ function selectTask(item, plan, taskId) {
     || unfinished[0] || null;
 }
 
-function nextAction(item, plan, task, commands, verification, reviewFailed) {
+function nextAction(item, plan, task, verification, reviewFailed) {
   const action = (code, why, args = null, needs = []) => ({
     code, why, needs, requiresJudgment: needs.length > 0,
     command: args ? { executable: "node", args: [".ai-harness/bin/harness.mjs", ...args] } : null,
@@ -87,8 +74,6 @@ function nextAction(item, plan, task, commands, verification, reviewFailed) {
   const run = (extra = []) => action("implement-and-verify", "在计划范围内完成修改并执行能发现目标错误的验证；不从计划中的字符串猜测 shell 参数。",
     work("run", ...extra).concat(["--", "<EXECUTABLE>", "<ARGUMENTS...>"]),
     ["先读取相关实现、调用方和现有测试；可用 guide --context 一次读取本项有界上下文。", "先完成本轮全部源码修改和必要自测；最后一次源码修改后再执行 task.verification 中适用的命令。", "计划检查通过后不要继续修改产品文件；若仍需修改，完成后必须重新验证。", "失败时根据实际错误修复根因，再验证。当前任务仍为 IN_PROGRESS 时不必为每次失败 reopen；进入后续审查/验收后需修改，或需要整体返工时再 reopen。"]);
-  const failed = commands.filter((command) => !commandPassed(command));
-  const passed = verification ? verification.commands : commands.filter(commandPassed);
   const reopen = () => ({ ...action("reopen-work", "审查失败或代码验证失效，返回实现并撤销旧结果。",
     work("reopen", "--reason", "<REWORK_REASON>", ...(item.authorization.mode === "autonomous" ? [] : ["--approval-ref", "<HUMAN_APPROVAL>"])),
     ["说明需要修改的内容；需要调整计划时改用 replan。", ...(item.authorization.mode === "autonomous" ? [] : ["提供实际返工批准，不能自行编造。"])]), requiresHumanApproval: item.authorization.mode !== "autonomous" });
@@ -159,13 +144,14 @@ function nextAction(item, plan, task, commands, verification, reviewFailed) {
       candidate.needs.push("需要修改代码或计划时先用 reopen/replan 返回实现，再重新验证。");
       return candidate;
     }
+    const passed = verification.commands;
     const stage = verification.missingStages[0];
     if (stage) {
-      if (isRunBackedStage(stage) && (failed.length > 0 || passed.length === 0)) return run();
+      if (isRunBackedStage(stage) && passed.length === 0) return run();
       return record("verification", ["--stage", stage, ...(isRunBackedStage(stage) ? ["--command", passed.at(-1).id] : [])],
         [`阶段 ${stage} 需要实际证据；隔离环境、语义评估和浏览器执行不能从其他阶段推断。`, ...(isRunBackedStage(stage) ? ["从 verification.commands 选择确实验证本阶段的当前计划命令；诊断成功不能替代计划检查。"] : [])]);
     }
-    if (item.verification.status !== "pass") return failed.length > 0 || passed.length === 0 ? run()
+    if (item.verification.status !== "pass") return passed.length === 0 ? run()
       : record("verification", [], ["按全部验收检查已有任务验证是否充分，必要时补充验证。"]);
     if (!["pass", "not-applicable"].includes(item.documentation.status)) return record("documentation");
     return transition("CODE_REVIEW");
@@ -201,10 +187,10 @@ export async function getWorkGuide(root, id, { taskId = null, includeContext = f
   const [evidence, history, repository] = await Promise.all([
     readEvents(paths.evidence, id), readEvents(paths.events, id), getGitBaseline(root, { includeFingerprints: false }),
   ]);
-  const commands = latestCommands(evidence, history, task?.id ?? null);
   const verification = plan && ["IMPLEMENTING", "VERIFYING", "CODE_REVIEW", "READY_FOR_ACCEPTANCE"].includes(item.status)
     ? await verificationReport(root, item, plan, { taskId: item.status === "IMPLEMENTING" ? task?.id ?? null : null, events: evidence }) : null;
-  let next = nextAction(item, plan, task, commands, verification, hasFailedReview(evidence, item, task));
+  const commands = (verification?.latest ?? latestCommands(evidence, item, plan)).filter(event => !task || event.taskId === task.id);
+  let next = nextAction(item, plan, task, verification, hasFailedReview(evidence, item, task));
   const completion = ["ITERATION", "BUGFIX"].includes(item.type) && item.status !== "DONE" && verification?.ok &&
     !hasFailedReview(evidence, item, plan?.tasks[0]) && !hasFailedReview(evidence, item) &&
     completionSourcesCurrent(item, plan, verification.current) ? completionRequirements(item, plan) : null;

@@ -149,28 +149,35 @@ function stageIsCurrent(item, entry, current, digest, events) {
     (!isRunBackedStage(entry.stage) || latest.commandRef === entry.command);
 }
 
+export function latestCommands(evidence, item, plan, taskId = null) {
+  const latest = new Map();
+  for (const event of commandsInStartOrder(evidence)) {
+    if ((event.revision || 1) !== (item.revision || 1) || (taskId && event.taskId !== taskId)) continue;
+    const task = plan?.tasks.find(candidate => candidate.id === event.taskId);
+    if (task && (event.taskAttempt || 1) !== (task.attempt || 1)) continue;
+    invariant(event.command && Array.isArray(event.command.args), "INVALID_COMMAND_EVIDENCE", "命令记录缺少参数。");
+    const key = JSON.stringify([event.taskId, commandEvidenceKey(event.command)]);
+    latest.delete(key);
+    latest.set(key, event);
+  }
+  return [...latest.values()];
+}
+
 export async function verificationReport(root, item, plan, { taskId = null, snapshot = null, events = null } = {}) {
   const current = snapshot || await sourceSnapshot(root);
   const evidence = events || await readEvidence(root, item.id);
   const digest = planDigest(item, plan);
-  const latest = new Map();
-  const ordered = commandsInStartOrder(evidence);
-  for (const event of ordered) {
-    if ((event.revision || 1) !== (item.revision || 1) || !event.command || (taskId && event.taskId !== taskId)) continue;
-    const task = plan.tasks.find((candidate) => candidate.id === event.taskId);
-    if (task && (event.taskAttempt || 1) !== (task.attempt || 1)) continue;
-    latest.set(JSON.stringify([event.taskId, commandEvidenceKey(event.command)]), event);
-  }
-  let failed = [...latest.values()].filter((event) =>
+  const latest = latestCommands(evidence, item, plan, taskId);
+  let failed = latest.filter((event) =>
     event.command.planDigest === digest &&
     (event.command.source?.digest === current.digest || event.command.sourceAfter?.digest === current.digest) &&
     event.status !== "pass");
-  const successful = [...latest.values()].filter((event) =>
+  const successful = latest.filter((event) =>
     event.status === "pass" && event.command.exitCode === 0 && !event.command.timedOut && !event.command.spawnError && !event.command.signal &&
     event.command.planDigest === digest && event.command.source?.digest === current.digest && event.command.sourceAfter?.digest === current.digest);
   const required = plan.tasks.filter((task) => (!taskId || task.id === taskId) && task.status !== "DEFERRED")
     .flatMap((task) => checksFor(task).map((check) => ({ taskId: task.id, ...check })));
-  const positions = new Map(ordered.map((event, index) => [event.id, index]));
+  const positions = new Map(latest.map((event, index) => [event.id, index]));
   failed = failed.filter((event) => !successful.some((later) => positions.get(later.id) > positions.get(event.id) &&
     commandEvidenceKey(later.command) === commandEvidenceKey(event.command) &&
     (!later.taskId || later.taskId === event.taskId)));
@@ -184,7 +191,7 @@ export async function verificationReport(root, item, plan, { taskId = null, snap
     return checks.length ? [{ id: event.id, taskId: event.taskId, checks, executable: event.command.executable, args: event.command.args,
       ...(event.command.checkTimeoutMs === undefined ? {} : { timeoutMs: event.command.checkTimeoutMs }) }] : [];
   });
-  return { ok: required.length > 0 && missing.length === 0 && failed.length === 0, current, planDigest: digest, successful, commands, missing, failed, missingStages };
+  return { ok: required.length > 0 && missing.length === 0 && failed.length === 0, current, planDigest: digest, latest, successful, commands, missing, failed, missingStages };
 }
 
 export async function assertVerification(root, item, plan, options = {}) {
