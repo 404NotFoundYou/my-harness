@@ -423,3 +423,21 @@ test("1124: concurrent installed CLI initializers leave the winner's exact metad
     assert.deepEqual(JSON.parse(await readFile(path.join(root, ".ai-harness/project.json"))), JSON.parse(winners[0].value.stdout));
   } finally { await cleanup(root); }
 });
+
+test("read-only commands reject unknown options before doing work", async () => {
+  const root = await createInstalledProject();
+  try {
+    const entry = path.join(root, ".ai-harness/bin/harness.mjs");
+    for (const args of [
+      ["doctor"],
+      ["list"],
+      ["version"],
+      ["show", "--id", "MISSING"],
+      ["guide", "--id", "MISSING"],
+      ["lock-status", "--id", "MISSING"],
+    ]) {
+      const error = jsonOutput(runCli(entry, root, [...args, "--c1", "--json"], 1), "stderr");
+      assert.equal(error.code, "UNKNOWN_OPTION", args[0]);
+    }
+  } finally { await cleanup(root); }
+});

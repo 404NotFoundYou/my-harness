@@ -105,6 +105,49 @@ function validateOptions(parsed, command, valueOptions, flags) {
   invariant(parsed.positional.length === 1 && !parsed.hasSeparator, "INVALID_OPTION", `${command} 不接收额外参数。`);
 }
 
+const COMMAND_OPTION_NAMES = Object.freeze({
+  help: ["help", "json"],
+  "-h": ["json"],
+  version: ["json"],
+  install: ["target", "dry-run", "force", "json"],
+  uninstall: ["target", "dry-run", "confirm", "json"],
+  init: ["mode", "docs", "force", "json"],
+  doctor: ["json"],
+  check: ["base", "ci", "brief", "json"],
+  list: ["json"],
+  policies: ["id", "type", "flag", "database-impact", "json"],
+  start: ["id", "type", "title", "input", "acceptance", "non-goal", "version", "authorization", "authorization-source", "flag", "architecture-source", "architecture-approval", "actual", "expected", "reproduction", "json"],
+  begin: ["spec", "risk", "approach", "actual", "expected", "reproduction", "id", "type", "title", "input", "acceptance", "non-goal", "version", "authorization", "authorization-source", "flag", "architecture-source", "architecture-approval", "database-evidence", "writes", "verify", "docs", "json"],
+  finish: ["id", "command", "verification", "review", "documentation", "acceptance", "cleanup", "stage-evidence", "stage-command", "help", "json"],
+  show: ["id", "json"],
+  guide: ["id", "task", "context", "context-since", "brief", "json"],
+  "lock-status": ["id", "json"],
+  "lock-recover": ["id", "token", "reason", "json"],
+  reopen: ["id", "reason", "approval-ref", "json"],
+  replan: ["id", "reason", "approval-ref", "json"],
+  baseline: ["id", "evidence", "document", "json"],
+  solution: ["id", "document", "evidence", "json"],
+  database: ["id", "impact", "document", "evidence", "complete", "json"],
+  "plan-init": ["id", "mode", "rationale", "json"],
+  "batch-add": ["id", "batch", "title", "risk", "independent-required", "json"],
+  "task-add": ["id", "task", "title", "module", "blocked-by", "writes", "verify", "docs", "batch", "risk", "owner", "json"],
+  "task-edit": ["id", "task", "title", "module", "batch", "risk", "owner", "writes", "verify", "docs", "blocked-by", "clear-blocked-by", "json"],
+  "plan-approve": ["id", "approval-ref", "json"],
+  "task-update": ["id", "task", "status", "reason", "approval-ref", "json"],
+  record: ["id", "kind", "status", "evidence", "task", "independent", "stage", "command", "cleanup", "artifact", "artifact-source", "json"],
+  "analysis-add": ["id", "status", "conclusion", "evidence", "command", "unknown", "json"],
+  transition: ["id", "to", "reason", "json"],
+  guard: ["json"],
+  run: ["id", "task", "check", "all", "json"],
+});
+
+function validateCommandOptionNames(parsed, command) {
+  const allowed = COMMAND_OPTION_NAMES[command];
+  if (!allowed) return;
+  for (const option of Object.keys(parsed.options)) {
+    invariant(allowed.includes(option), "UNKNOWN_OPTION", `${command} 不支持 --${option}。`);
+  }
+}
 function formatHuman(value) {
   if (typeof value === "string") return value;
   return JSON.stringify(value, null, 2);
@@ -205,6 +248,7 @@ export async function runCli(argv, io = { stdout: console.log, stderr: console.e
   const parsed = parseArgs(argv);
   parsed.json = flag(parsed, "json"); // Validate the output option before a command can write.
   const command = parsed.positional[0] || "help";
+  validateCommandOptionNames(parsed, command);
   if (command === "help") {
     emit(io, parsed, parsed.positional[1] === "finish" ? finishHelpText() : helpText());
     return 0;
