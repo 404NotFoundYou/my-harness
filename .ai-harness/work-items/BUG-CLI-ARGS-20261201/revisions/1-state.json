@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "policyRoutingVersion": 2,
+  "integrityVersion": 1,
+  "revision": 1,
+  "id": "BUG-CLI-ARGS-20261201",
+  "type": "BUGFIX",
+  "title": "修复只读 CLI 静默忽略未知参数",
+  "status": "CODE_REVIEW",
+  "flags": [],
+  "policyFiles": [
+    ".ai-harness/policies/core.md",
+    ".ai-harness/policies/security.md",
+    ".ai-harness/policies/documentation.md",
+    ".ai-harness/policies/bugfix.md",
+    ".ai-harness/policies/verification.md"
+  ],
+  "authorization": {
+    "mode": "autonomous",
+    "source": "用户已明确要求优化已确认问题"
+  },
+  "input": {
+    "references": [
+      "ANALYSIS-CURRENT-20261201 已确认 doctor、list、show 忽略未知参数"
+    ],
+    "acceptance": [
+      "未知 CLI 参数返回 UNKNOWN_OPTION 且退出码非 0"
+    ],
+    "nonGoals": [],
+    "version": null
+  },
+  "architecture": {
+    "source": null,
+    "approvalRef": null
+  },
+  "bug": {
+    "actual": "doctor、list、show 传入 --c1 仍返回成功",
+    "expected": "所有支持选项的 CLI 命令拒绝未知参数并明确报错",
+    "reproduction": "Windows 当前 Node.js：node .ai-harness/bin/harness.mjs doctor --c1 --json 应失败但实际退出码为 0"
+  },
+  "baseline": {
+    "status": "complete",
+    "document": null,
+    "evidence": [
+      "当前 main@a1d11df，origin/main 同步；已核对 CLI 入口、参数解析、直接调用方和现有 CLI 测试；产品源码尚未修改。"
+    ],
+    "completedAt": "2026-12-01T07:17:34.279Z",
+    "repository": {
+      "isGit": true,
+      "branch": "main",
+      "commit": "a1d11dff8874f152bb732e233ea9e77932077789",
+      "dirty": false,
+      "changedFiles": [],
+      "fingerprints": {},
+      "source": {
+        "digest": "0cef4ab812db8f158b98f1b5a98e50aeeecb8bacc8a4a68e1ec40f2cc7666246",
+        "document": ".ai-harness/work-items/BUG-CLI-ARGS-20261201/snapshots/0cef4ab812db8f158b98f1b5a98e50aeeecb8bacc8a4a68e1ec40f2cc7666246.json"
+      }
+    }
+  },
+  "solution": {
+    "status": "complete",
+    "document": ".ai-harness/work-items/BUG-CLI-ARGS-20261201/solution.md",
+    "evidence": [
+      "已阅读 cli.mjs 的参数解析、所有直接命令分支及 cli.test.mjs；修复范围限定为共享参数校验。"
+    ],
+    "completedAt": "2026-12-01T07:18:04.049Z"
+  },
+  "database": {
+    "impact": "none",
+    "status": "not-applicable",
+    "document": null,
+    "evidence": [
+      "只修改 CLI 参数校验和现有 CLI 回归测试，不涉及数据库、持久化业务数据或查询路径。"
+    ],
+    "completedAt": "2026-12-01T07:19:56.983Z"
+  },
+  "plan": {
+    "path": ".ai-harness/work-items/BUG-CLI-ARGS-20261201/plan.json",
+    "approved": true,
+    "approvalRef": "用户已明确授权修复已确认 CLI 参数问题"
+  },
+  "verification": {
+    "status": "pass",
+    "evidence": [
+      "8da22ca9-df13-46ac-b187-f9e0cec38aa1",
+      "445f042a-514d-46a1-aa51-cd90765febf5",
+      "8670b1df-6d87-4132-b5eb-217f2507d8e1",
+      "9f0e264b-7746-4333-8af6-3226bc20f249"
+    ],
+    "stages": [
+      {
+        "stage": "static",
+        "status": "pass",
+        "evidence": [
+          "8da22ca9-df13-46ac-b187-f9e0cec38aa1"
+        ],
+        "command": null,
+        "revision": 1,
+        "source": {
+          "digest": "3205bd3d258fc20f722d4d746442b1123fc5f80ac4d0bba7d8fc8c25032a1104",
+          "document": ".ai-harness/work-items/BUG-CLI-ARGS-20261201/snapshots/3205bd3d258fc20f722d4d746442b1123fc5f80ac4d0bba7d8fc8c25032a1104.json"
+        },
+        "planDigest": "8868f996d5077c024002dc5e6c596db5c208080dd8e7030d4f99b0f50ae3d0f3"
+      },
+      {
+        "stage": "sandbox",
+        "status": "pass",
+        "evidence": [
+          "445f042a-514d-46a1-aa51-cd90765febf5"
+        ],
+        "command": null,
+        "revision": 1,
+        "source": {
+          "digest": "3205bd3d258fc20f722d4d746442b1123fc5f80ac4d0bba7d8fc8c25032a1104",
+          "document": ".ai-harness/work-items/BUG-CLI-ARGS-20261201/snapshots/3205bd3d258fc20f722d4d746442b1123fc5f80ac4d0bba7d8fc8c25032a1104.json"
+        },
+        "planDigest": "8868f996d5077c024002dc5e6c596db5c208080dd8e7030d4f99b0f50ae3d0f3"
+      },
+      {
+        "stage": "reproduction",
+        "status": "pass",
+        "evidence": [
+          "8670b1df-6d87-4132-b5eb-217f2507d8e1"
+        ],
+        "command": "b5ed6660-2a55-4fc6-bc37-7b011b963e64",
+        "revision": 1,
+        "source": {
+          "digest": "3205bd3d258fc20f722d4d746442b1123fc5f80ac4d0bba7d8fc8c25032a1104",
+          "document": ".ai-harness/work-items/BUG-CLI-ARGS-20261201/snapshots/3205bd3d258fc20f722d4d746442b1123fc5f80ac4d0bba7d8fc8c25032a1104.json"
+        },
+        "planDigest": "8868f996d5077c024002dc5e6c596db5c208080dd8e7030d4f99b0f50ae3d0f3"
+      },
+      {
+        "stage": "regression",
+        "status": "pass",
+        "evidence": [
+          "9f0e264b-7746-4333-8af6-3226bc20f249"
+        ],
+        "command": "b5ed6660-2a55-4fc6-bc37-7b011b963e64",
+        "revision": 1,
+        "source": {
+          "digest": "3205bd3d258fc20f722d4d746442b1123fc5f80ac4d0bba7d8fc8c25032a1104",
+          "document": ".ai-harness/work-items/BUG-CLI-ARGS-20261201/snapshots/3205bd3d258fc20f722d4d746442b1123fc5f80ac4d0bba7d8fc8c25032a1104.json"
+        },
+        "planDigest": "8868f996d5077c024002dc5e6c596db5c208080dd8e7030d4f99b0f50ae3d0f3"
+      }
+    ],
+    "source": {
+      "digest": "3205bd3d258fc20f722d4d746442b1123fc5f80ac4d0bba7d8fc8c25032a1104",
+      "document": ".ai-harness/work-items/BUG-CLI-ARGS-20261201/snapshots/3205bd3d258fc20f722d4d746442b1123fc5f80ac4d0bba7d8fc8c25032a1104.json"
+    }
+  },
+  "review": {
+    "status": "fail",
+    "evidence": [
+      "f09a3952-86b9-4a67-ae91-0d267a913c53"
+    ],
+    "independent": true
+  },
+  "acceptance": {
+    "status": "pending",
+    "evidence": []
+  },
+  "analysis": {
+    "status": "pending",
+    "evidence": [],
+    "conclusions": [],
+    "unknowns": []
+  },
+  "documentation": {
+    "status": "not-applicable",
+    "evidence": [
+      "29215bdc-1f6f-480b-ae73-8c6332f6ffff"
+    ]
+  },
+  "blocked": null,
+  "delivery": null,
+  "history": [
+    {
+      "from": null,
+      "to": "INTAKE",
+      "at": "2026-12-01T07:17:14.410Z",
+      "reason": "work-item-created"
+    },
+    {
+      "from": "INTAKE",
+      "to": "BASELINING",
+      "at": "2026-12-01T07:17:34.088Z",
+      "reason": "gate-passed"
+    },
+    {
+      "from": "BASELINING",
+      "to": "SOLUTION_DESIGN",
+      "at": "2026-12-01T07:18:03.930Z",
+      "reason": "gate-passed"
+    },
+    {
+      "from": "SOLUTION_DESIGN",
+      "to": "PLANNED",
+      "at": "2026-12-01T07:20:20.662Z",
+      "reason": "gate-passed"
+    },
+    {
+      "from": "PLANNED",
+      "to": "IMPLEMENTING",
+      "at": "2026-12-01T07:20:20.745Z",
+      "reason": "gate-passed"
+    },
+    {
+      "from": "IMPLEMENTING",
+      "to": "VERIFYING",
+      "at": "2026-12-01T08:18:52.918Z",
+      "reason": "gate-passed"
+    },
+    {
+      "from": "VERIFYING",
+      "to": "CODE_REVIEW",
+      "at": "2026-12-01T08:20:14.336Z",
+      "reason": "gate-passed"
+    }
+  ],
+  "createdAt": "2026-12-01T07:17:14.410Z",
+  "updatedAt": "2026-12-01T08:24:12.572Z"
+}

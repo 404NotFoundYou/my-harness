@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "workItemId": "BUG-CLI-ARGS-20261201",
+  "mode": "single",
+  "rationale": "一个根因修复覆盖共享 CLI 参数校验及其直接回归测试。",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "校验公开 CLI 选项并保持成功和错误的 JSON 开关一致",
+      "module": "cli",
+      "status": "COMPLETED",
+      "attempt": 1,
+      "blockedBy": [],
+      "blocks": [],
+      "writeScopes": [
+        ".ai-harness/src/cli.mjs",
+        ".ai-harness/tests/cli.test.mjs",
+        ".ai-harness/bin/harness.mjs"
+      ],
+      "verification": [
+        "node --check .ai-harness/src/cli.mjs",
+        "node .ai-harness/tests/run.mjs"
+      ],
+      "checks": [
+        {
+          "id": "V1",
+          "command": "node",
+          "args": [
+            "--check",
+            ".ai-harness/src/cli.mjs"
+          ]
+        },
+        {
+          "id": "V2",
+          "command": "node",
+          "args": [
+            ".ai-harness/tests/run.mjs"
+          ]
+        }
+      ],
+      "docsImpact": [
+        "N/A: CLI 行为修复不改变既有命令用法，只补充未知参数失败语义"
+      ],
+      "reviewBatch": "R1",
+      "risk": "medium",
+      "owner": "primary-ai",
+      "verificationStatus": "pass",
+      "reviewStatus": "pass",
+      "evidence": [
+        "3df4995a-421a-41f0-a522-dd3de9d07eb1",
+        "26520033-cbe9-42a7-9fc5-5898331e9529"
+      ],
+      "deferralApproval": null,
+      "verificationSource": {
+        "digest": "b179784962a92a058aca61da2488bb51a7447716255064077c38974a26a5101e",
+        "document": ".ai-harness/work-items/BUG-CLI-ARGS-20261201/snapshots/b179784962a92a058aca61da2488bb51a7447716255064077c38974a26a5101e.json"
+      },
+      "reviewSource": {
+        "digest": "b179784962a92a058aca61da2488bb51a7447716255064077c38974a26a5101e",
+        "document": ".ai-harness/work-items/BUG-CLI-ARGS-20261201/snapshots/b179784962a92a058aca61da2488bb51a7447716255064077c38974a26a5101e.json"
+      }
+    }
+  ],
+  "reviewBatches": [
+    {
+      "id": "R1",
+      "title": "CLI 参数边界",
+      "risk": "medium",
+      "taskIds": [
+        "T1"
+      ],
+      "independentRequired": true
+    }
+  ],
+  "createdAt": "2026-12-01T07:19:57.069Z",
+  "updatedAt": "2026-12-01T08:34:31.022Z",
+  "revision": 2
+}

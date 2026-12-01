@@ -1,0 +1,315 @@
+{
+  "schemaVersion": 1,
+  "policyRoutingVersion": 2,
+  "integrityVersion": 1,
+  "revision": 2,
+  "id": "BUG-CLI-ARGS-20261201",
+  "type": "BUGFIX",
+  "title": "修复只读 CLI 静默忽略未知参数",
+  "status": "DONE",
+  "flags": [],
+  "policyFiles": [
+    ".ai-harness/policies/core.md",
+    ".ai-harness/policies/security.md",
+    ".ai-harness/policies/documentation.md",
+    ".ai-harness/policies/bugfix.md",
+    ".ai-harness/policies/verification.md"
+  ],
+  "authorization": {
+    "mode": "autonomous",
+    "source": "用户已明确要求优化已确认问题"
+  },
+  "input": {
+    "references": [
+      "ANALYSIS-CURRENT-20261201 已确认 doctor、list、show 忽略未知参数"
+    ],
+    "acceptance": [
+      "未知 CLI 参数返回 UNKNOWN_OPTION 且退出码非 0"
+    ],
+    "nonGoals": [],
+    "version": null
+  },
+  "architecture": {
+    "source": null,
+    "approvalRef": null
+  },
+  "bug": {
+    "actual": "doctor、list、show 传入 --c1 仍返回成功",
+    "expected": "所有支持选项的 CLI 命令拒绝未知参数并明确报错",
+    "reproduction": "Windows 当前 Node.js：node .ai-harness/bin/harness.mjs doctor --c1 --json 应失败但实际退出码为 0"
+  },
+  "baseline": {
+    "status": "complete",
+    "document": null,
+    "evidence": [
+      "当前 main@a1d11df，origin/main 同步；已核对 CLI 入口、参数解析、直接调用方和现有 CLI 测试；产品源码尚未修改。"
+    ],
+    "completedAt": "2026-12-01T07:17:34.279Z",
+    "repository": {
+      "isGit": true,
+      "branch": "main",
+      "commit": "a1d11dff8874f152bb732e233ea9e77932077789",
+      "dirty": false,
+      "changedFiles": [],
+      "fingerprints": {},
+      "source": {
+        "digest": "0cef4ab812db8f158b98f1b5a98e50aeeecb8bacc8a4a68e1ec40f2cc7666246",
+        "document": ".ai-harness/work-items/BUG-CLI-ARGS-20261201/snapshots/0cef4ab812db8f158b98f1b5a98e50aeeecb8bacc8a4a68e1ec40f2cc7666246.json"
+      }
+    }
+  },
+  "solution": {
+    "status": "complete",
+    "document": ".ai-harness/work-items/BUG-CLI-ARGS-20261201/solution.md",
+    "evidence": [
+      "已阅读 cli.mjs 的参数解析、所有直接命令分支及 cli.test.mjs；修复范围限定为共享参数校验。"
+    ],
+    "completedAt": "2026-12-01T07:18:04.049Z"
+  },
+  "database": {
+    "impact": "none",
+    "status": "not-applicable",
+    "document": null,
+    "evidence": [
+      "只修改 CLI 参数校验和现有 CLI 回归测试，不涉及数据库、持久化业务数据或查询路径。"
+    ],
+    "completedAt": "2026-12-01T07:19:56.983Z"
+  },
+  "plan": {
+    "path": ".ai-harness/work-items/BUG-CLI-ARGS-20261201/plan.json",
+    "approved": true,
+    "approvalRef": "用户授权优化已确认的 Harness 问题并提交推送。独立复核 R1 明确确认启动器错误输出属于同一公开 CLI 契约。"
+  },
+  "verification": {
+    "status": "pass",
+    "evidence": [
+      "57cec494-0b50-448b-9b32-81a9b476fdbb",
+      "74a8afba-e35f-4ef6-8c0e-e3aa667ea22a",
+      "3e2be971-d6b1-46c9-bdef-2f24f15fdc0d",
+      "b493189d-cc6c-47b0-8ad3-bfbb28595f55"
+    ],
+    "stages": [
+      {
+        "stage": "static",
+        "status": "pass",
+        "evidence": [
+          "57cec494-0b50-448b-9b32-81a9b476fdbb"
+        ],
+        "command": null,
+        "revision": 2,
+        "source": {
+          "digest": "b179784962a92a058aca61da2488bb51a7447716255064077c38974a26a5101e",
+          "document": ".ai-harness/work-items/BUG-CLI-ARGS-20261201/snapshots/b179784962a92a058aca61da2488bb51a7447716255064077c38974a26a5101e.json"
+        },
+        "planDigest": "ed87fe20a093a76d7a5d21e1772eb1a0c0fbab2178d2fd2d9b4f4269b94a8a59"
+      },
+      {
+        "stage": "sandbox",
+        "status": "pass",
+        "evidence": [
+          "74a8afba-e35f-4ef6-8c0e-e3aa667ea22a"
+        ],
+        "command": null,
+        "revision": 2,
+        "source": {
+          "digest": "b179784962a92a058aca61da2488bb51a7447716255064077c38974a26a5101e",
+          "document": ".ai-harness/work-items/BUG-CLI-ARGS-20261201/snapshots/b179784962a92a058aca61da2488bb51a7447716255064077c38974a26a5101e.json"
+        },
+        "planDigest": "ed87fe20a093a76d7a5d21e1772eb1a0c0fbab2178d2fd2d9b4f4269b94a8a59"
+      },
+      {
+        "stage": "reproduction",
+        "status": "pass",
+        "evidence": [
+          "3e2be971-d6b1-46c9-bdef-2f24f15fdc0d"
+        ],
+        "command": "cf8f3f39-7b6e-4999-9d9f-44d709b51130",
+        "revision": 2,
+        "source": {
+          "digest": "b179784962a92a058aca61da2488bb51a7447716255064077c38974a26a5101e",
+          "document": ".ai-harness/work-items/BUG-CLI-ARGS-20261201/snapshots/b179784962a92a058aca61da2488bb51a7447716255064077c38974a26a5101e.json"
+        },
+        "planDigest": "ed87fe20a093a76d7a5d21e1772eb1a0c0fbab2178d2fd2d9b4f4269b94a8a59"
+      },
+      {
+        "stage": "regression",
+        "status": "pass",
+        "evidence": [
+          "b493189d-cc6c-47b0-8ad3-bfbb28595f55"
+        ],
+        "command": "cf8f3f39-7b6e-4999-9d9f-44d709b51130",
+        "revision": 2,
+        "source": {
+          "digest": "b179784962a92a058aca61da2488bb51a7447716255064077c38974a26a5101e",
+          "document": ".ai-harness/work-items/BUG-CLI-ARGS-20261201/snapshots/b179784962a92a058aca61da2488bb51a7447716255064077c38974a26a5101e.json"
+        },
+        "planDigest": "ed87fe20a093a76d7a5d21e1772eb1a0c0fbab2178d2fd2d9b4f4269b94a8a59"
+      }
+    ],
+    "source": {
+      "digest": "b179784962a92a058aca61da2488bb51a7447716255064077c38974a26a5101e",
+      "document": ".ai-harness/work-items/BUG-CLI-ARGS-20261201/snapshots/b179784962a92a058aca61da2488bb51a7447716255064077c38974a26a5101e.json"
+    }
+  },
+  "review": {
+    "status": "pass",
+    "evidence": [
+      "6d58695a-68af-4976-b592-e599071c5b52"
+    ],
+    "independent": true,
+    "source": {
+      "digest": "b179784962a92a058aca61da2488bb51a7447716255064077c38974a26a5101e",
+      "document": ".ai-harness/work-items/BUG-CLI-ARGS-20261201/snapshots/b179784962a92a058aca61da2488bb51a7447716255064077c38974a26a5101e.json"
+    }
+  },
+  "acceptance": {
+    "status": "pass",
+    "evidence": [
+      "ba359e6b-1f25-4eb0-9c0c-95546d6b6d0e"
+    ],
+    "cleanup": [
+      "cleaned=三次验证专用的 Windows Sandbox 临时目录，仅含复制的 Node、Runtime、沙箱配置和探针输出。逐目录核对归属、零重解析点、结果已收到且客体会话已退出后清理。",
+      "released=三个目录删除后 Test-Path 均为 False。合计移除 257773955 字节临时文件，最终活动沙箱会话数为 0。",
+      "retained=工作项保留红绿测试输出、修订计划和源码快照，用于复核及 CI 哈希校验。"
+    ],
+    "source": {
+      "digest": "b179784962a92a058aca61da2488bb51a7447716255064077c38974a26a5101e",
+      "document": ".ai-harness/work-items/BUG-CLI-ARGS-20261201/snapshots/b179784962a92a058aca61da2488bb51a7447716255064077c38974a26a5101e.json"
+    }
+  },
+  "analysis": {
+    "status": "pending",
+    "evidence": [],
+    "conclusions": [],
+    "unknowns": []
+  },
+  "documentation": {
+    "status": "not-applicable",
+    "evidence": [
+      "9db2718b-6f66-433a-95ea-00da32c67531"
+    ]
+  },
+  "blocked": null,
+  "delivery": {
+    "cleanupVersion": 1,
+    "source": {
+      "digest": "b179784962a92a058aca61da2488bb51a7447716255064077c38974a26a5101e",
+      "document": ".ai-harness/work-items/BUG-CLI-ARGS-20261201/snapshots/b179784962a92a058aca61da2488bb51a7447716255064077c38974a26a5101e.json"
+    },
+    "baseline": {
+      "digest": "0cef4ab812db8f158b98f1b5a98e50aeeecb8bacc8a4a68e1ec40f2cc7666246",
+      "document": ".ai-harness/work-items/BUG-CLI-ARGS-20261201/snapshots/0cef4ab812db8f158b98f1b5a98e50aeeecb8bacc8a4a68e1ec40f2cc7666246.json"
+    },
+    "baselineAt": "2026-12-01T07:17:34.279Z",
+    "ownedChanges": [
+      {
+        "path": ".ai-harness/bin/harness.mjs",
+        "before": "100644:0e1504fcfcf9d69207e2f717ffc374b9f720e928",
+        "after": "100644:43bd3e7472d76ef3a32bfc6fdef97b0dcebd3db1"
+      },
+      {
+        "path": ".ai-harness/src/cli.mjs",
+        "before": "100644:8a19fd0af4874d2c881decf3fa22e79063108706",
+        "after": "100644:9bed0992814e36323258746606dfcca100942787"
+      },
+      {
+        "path": ".ai-harness/tests/cli.test.mjs",
+        "before": "100644:ba716998d5b54dafc2a77b337ffa93cb974fb16a",
+        "after": "100644:24310fac9a8ca04d406863544e6383887b94ec51"
+      }
+    ],
+    "planDigest": "ed87fe20a093a76d7a5d21e1772eb1a0c0fbab2178d2fd2d9b4f4269b94a8a59",
+    "at": "2026-12-01T08:37:39.430Z",
+    "head": "dde307c90a467db9416ea432cdba846f4abaaca0"
+  },
+  "history": [
+    {
+      "from": null,
+      "to": "INTAKE",
+      "at": "2026-12-01T07:17:14.410Z",
+      "reason": "work-item-created"
+    },
+    {
+      "from": "INTAKE",
+      "to": "BASELINING",
+      "at": "2026-12-01T07:17:34.088Z",
+      "reason": "gate-passed"
+    },
+    {
+      "from": "BASELINING",
+      "to": "SOLUTION_DESIGN",
+      "at": "2026-12-01T07:18:03.930Z",
+      "reason": "gate-passed"
+    },
+    {
+      "from": "SOLUTION_DESIGN",
+      "to": "PLANNED",
+      "at": "2026-12-01T07:20:20.662Z",
+      "reason": "gate-passed"
+    },
+    {
+      "from": "PLANNED",
+      "to": "IMPLEMENTING",
+      "at": "2026-12-01T07:20:20.745Z",
+      "reason": "gate-passed"
+    },
+    {
+      "from": "IMPLEMENTING",
+      "to": "VERIFYING",
+      "at": "2026-12-01T08:18:52.918Z",
+      "reason": "gate-passed"
+    },
+    {
+      "from": "VERIFYING",
+      "to": "CODE_REVIEW",
+      "at": "2026-12-01T08:20:14.336Z",
+      "reason": "gate-passed"
+    },
+    {
+      "from": "CODE_REVIEW",
+      "to": "SOLUTION_DESIGN",
+      "at": "2026-12-01T08:24:12.697Z",
+      "reason": "独立复核发现本次未知参数报错在等值 JSON 开关与 -- 透传场景无法保持已公开的输出契约；在 T1 增加启动器路径，复用 CLI 的解析规则并重跑全部检查。",
+      "action": "replan",
+      "revision": 2
+    },
+    {
+      "from": "SOLUTION_DESIGN",
+      "to": "PLANNED",
+      "at": "2026-12-01T08:24:13.081Z",
+      "reason": "gate-passed"
+    },
+    {
+      "from": "PLANNED",
+      "to": "IMPLEMENTING",
+      "at": "2026-12-01T08:24:13.167Z",
+      "reason": "gate-passed"
+    },
+    {
+      "from": "IMPLEMENTING",
+      "to": "VERIFYING",
+      "at": "2026-12-01T08:34:31.108Z",
+      "reason": "gate-passed"
+    },
+    {
+      "from": "VERIFYING",
+      "to": "CODE_REVIEW",
+      "at": "2026-12-01T08:34:32.362Z",
+      "reason": "gate-passed"
+    },
+    {
+      "from": "CODE_REVIEW",
+      "to": "READY_FOR_ACCEPTANCE",
+      "at": "2026-12-01T08:37:37.705Z",
+      "reason": "gate-passed"
+    },
+    {
+      "from": "READY_FOR_ACCEPTANCE",
+      "to": "DONE",
+      "at": "2026-12-01T08:37:39.535Z",
+      "reason": "gate-passed"
+    }
+  ],
+  "createdAt": "2026-12-01T07:17:14.410Z",
+  "updatedAt": "2026-12-01T08:37:39.535Z"
+}

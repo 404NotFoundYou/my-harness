@@ -441,3 +441,22 @@ test("read-only commands reject unknown options before doing work", async () => 
     }
   } finally { await cleanup(root); }
 });
+
+test("unknown commands keep their diagnostic even when the name is an Object property", () => {
+  const result = runCli(sourceEntrypoint, sourceRoot, ["toString", "--json"], 1);
+  assert.equal(jsonOutput(result, "stderr").code, "UNKNOWN_COMMAND");
+});
+
+test("option errors honor the same explicit JSON values as successful commands", () => {
+  for (const option of ["--json=true", "--json=1"]) {
+    const result = runCli(sourceEntrypoint, sourceRoot, ["version", "--c1", option], 1);
+    assert.equal(jsonOutput(result, "stderr").code, "UNKNOWN_OPTION");
+  }
+  const disabled = runCli(sourceEntrypoint, sourceRoot, ["version", "--c1", "--json", "false"], 1);
+  assert.match(disabled.stderr, /^UNKNOWN_OPTION:/);
+});
+
+test("a child command cannot select the error format of its parent", () => {
+  const result = runCli(sourceEntrypoint, sourceRoot, ["run", "--check", "V1", "--", "node", "--json"], 1);
+  assert.match(result.stderr, /^CONFLICTING_CHECK_SELECTION:/);
+});

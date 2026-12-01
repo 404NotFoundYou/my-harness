@@ -89,11 +89,23 @@ function many(parsed, key) {
   return values;
 }
 
+function booleanFlagValue(value) {
+  if (value === true || value === "true" || value === "1") return true;
+  if (value === undefined || value === "false" || value === "0") return false;
+  return null;
+}
+
 function flag(parsed, key) {
   const value = parsed.options[key];
-  if (value === undefined) return false;
   invariant(!Array.isArray(value), "INVALID_OPTION", `--${key} 只能指定一次。`);
-  return value === true || value === "true" || value === "1";
+  return booleanFlagValue(value) === true;
+}
+
+export function wantsJsonErrors(argv) {
+  const { json } = parseArgs(argv).options;
+  // Even a malformed --json must be able to report its own validation error as JSON.
+  const values = Array.isArray(json) ? json : [json];
+  return values.some(value => booleanFlagValue(value) !== false);
 }
 
 function validateOptions(parsed, command, valueOptions, flags) {
@@ -142,8 +154,8 @@ const COMMAND_OPTION_NAMES = Object.freeze({
 });
 
 function validateCommandOptionNames(parsed, command) {
+  if (!Object.hasOwn(COMMAND_OPTION_NAMES, command)) return;
   const allowed = COMMAND_OPTION_NAMES[command];
-  if (!allowed) return;
   for (const option of Object.keys(parsed.options)) {
     invariant(allowed.includes(option), "UNKNOWN_OPTION", `${command} 不支持 --${option}。`);
   }

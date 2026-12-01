@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "workItemId": "BUG-CLI-ARGS-20261201",
+  "mode": "single",
+  "rationale": "一个根因修复覆盖共享 CLI 参数校验及其直接回归测试。",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "统一只读命令参数校验并补回归测试",
+      "module": "cli",
+      "status": "COMPLETED",
+      "attempt": 2,
+      "blockedBy": [],
+      "blocks": [],
+      "writeScopes": [
+        ".ai-harness/src/cli.mjs",
+        ".ai-harness/tests/cli.test.mjs"
+      ],
+      "verification": [
+        "node --check .ai-harness/src/cli.mjs",
+        "node .ai-harness/tests/run.mjs"
+      ],
+      "checks": [
+        {
+          "id": "V1",
+          "command": "node",
+          "args": [
+            "--check",
+            ".ai-harness/src/cli.mjs"
+          ]
+        },
+        {
+          "id": "V2",
+          "command": "node",
+          "args": [
+            ".ai-harness/tests/run.mjs"
+          ]
+        }
+      ],
+      "docsImpact": [
+        "N/A: CLI 行为修复不改变既有命令用法，只补充未知参数失败语义"
+      ],
+      "reviewBatch": "R1",
+      "risk": "medium",
+      "owner": "primary-ai",
+      "verificationStatus": "pass",
+      "reviewStatus": "pass",
+      "evidence": [
+        "552db4e3-c365-4e4b-84d3-0b7c096047b8",
+        "3b6f2916-7d9c-489b-9a87-4b8ddecc3830",
+        "bce25714-00e6-4c9c-ba92-afa575768d02",
+        "5ad821fb-ac86-4a25-9357-b0815d158d32"
+      ],
+      "deferralApproval": null,
+      "verificationSource": {
+        "digest": "3205bd3d258fc20f722d4d746442b1123fc5f80ac4d0bba7d8fc8c25032a1104",
+        "document": ".ai-harness/work-items/BUG-CLI-ARGS-20261201/snapshots/3205bd3d258fc20f722d4d746442b1123fc5f80ac4d0bba7d8fc8c25032a1104.json"
+      },
+      "reviewSource": {
+        "digest": "3205bd3d258fc20f722d4d746442b1123fc5f80ac4d0bba7d8fc8c25032a1104",
+        "document": ".ai-harness/work-items/BUG-CLI-ARGS-20261201/snapshots/3205bd3d258fc20f722d4d746442b1123fc5f80ac4d0bba7d8fc8c25032a1104.json"
+      }
+    }
+  ],
+  "reviewBatches": [
+    {
+      "id": "R1",
+      "title": "CLI 参数边界",
+      "risk": "medium",
+      "taskIds": [
+        "T1"
+      ],
+      "independentRequired": true
+    }
+  ],
+  "createdAt": "2026-12-01T07:19:57.069Z",
+  "updatedAt": "2026-12-01T08:18:52.809Z"
+}

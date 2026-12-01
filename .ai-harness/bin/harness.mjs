@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-import { runCli, renderError } from "../src/cli.mjs";
+import { runCli, renderError, wantsJsonErrors } from "../src/cli.mjs";
 
-const json = process.argv.includes("--json");
+const argv = process.argv.slice(2);
 try {
-  const exitCode = await runCli(process.argv.slice(2));
+  const exitCode = await runCli(argv);
   process.exitCode = exitCode;
 } catch (error) {
-  console.error(renderError(error, json));
+  console.error(renderError(error, wantsJsonErrors(argv)));
   process.exitCode = 1;
 }
